@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1d2a14" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="গ্রামের গোল" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>গ্রামের গোল</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="board">
+      <div class="team t0"><span id="n0"></span><b id="s0">০</b></div>
+      <div class="team t1"><b id="s1">০</b><span id="n1"></span></div>
+    </div>
+    <div class="clock">⏱ <span id="time">২:০০</span></div>
+  </div>
+  <div id="bubbles"></div>
+  <div id="power"><i></i><em></em></div>
+  <div id="stam"><i></i></div>
+  <div id="letterbox"><div class="lb top"></div><div class="lb bot"></div><div class="tag"><b>আবার দেখি</b><span>ধীরে ×০.৬</span></div><div class="rbar"><i></i></div><div class="skip">Space / Enter — বাদ দাও</div></div>
+  <div id="msg"></div>
+  <div id="banner"></div>
+  <button id="skip">বাদ দাও ›</button>
+  <div id="hint">
+    <span><kbd>← ↑ → ↓</kbd> দৌড়</span><span><kbd>S</kbd> পাস (চেপে = জোরে) / চাপ দাও</span><span><kbd>W</kbd> থ্রু পাস</span>
+    <span><kbd>D</kbd> শট (চেপে ধরো) / ট্যাকল</span><span><kbd>A</kbd> লব / স্লাইড ট্যাকল</span><span><kbd>Q</kbd> ড্রিবল কাট</span><span><kbd>Space</kbd> স্প্রিন্ট</span><span><kbd>C</kbd> বদল</span>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="card">
+      <h1>গ্রামের গোল</h1>
+      <p class="sub">পাড়ার মাঠে ৪ বনাম ৪ — উত্তর পাড়া বনাম দক্ষিণ পাড়া</p>
+
+      <div class="panel on" data-panel="main">
+        <div class="btns modes">
+          <button data-go="match"><b>ম্যাচ খেলি</b><small>কম্পিউটারের সাথে, প্রথমে ৩ গোল বা ২ মিনিট</small></button>
+          <button data-go="versus" class="notouch"><b>দুজনে খেলি</b><small>এক কিবোর্ডে বা দুটো গেমপ্যাডে</small></button>
+          <button data-go="drills"><b>ট্রেনিং</b><small>শট, পাস আর ড্রিবলের অনুশীলন</small></button>
+          <button data-mode="practice"><b>ফ্রি প্র্যাকটিস</b><small>সময়ের চাপ নেই — তুমি, দুই সাথী আর ওদের কিপার</small></button>
+          <button data-kaka class="kaka"><b>গ্রামের কাকা</b><small>দাড়িওয়ালা মুরুব্বিরা, লুঙ্গিতে কাছা দিয়ে মাঠে নামলেন</small></button>
+        </div>
+        <div class="tod"><span>সময়:</span><button data-tod="noon">দুপুর</button><button data-tod="evening" class="on">বিকেল</button><button data-tod="dusk">সন্ধ্যা</button><button data-tod="night">রাত</button></div>
+        <div class="tod gfx"><span>গ্রাফিক্স:</span><button data-gfx="auto">অটো</button><button data-gfx="high">হাই</button><button data-gfx="medium">মিডিয়াম</button><button data-gfx="low">লো</button></div>
+        <div class="menurow notouch"><button class="ghost" data-go="keys">⌨ কন্ট্রোল বদলাও</button></div>
+      </div>
+
+      <div class="panel" data-panel="match">
+        <h2>কেমন খেলা চাও?</h2>
+        <div class="btns">
+          <button data-diff="easy"><b>সহজ</b><small>হাতে সময় আছে, আরাম করে ড্রিবল করো</small></button>
+          <button data-diff="medium"><b>মাঝারি</b><small>দ্রুত পাস, একটু চাপ</small></button>
+          <button data-diff="hard"><b>কঠিন</b><small>ওরা চেপে ধরবে, কোণে শট মারবে</small></button>
+        </div>
+        <button class="back" data-go="main">‹ ফিরে যাও</button>
+      </div>
+
+      <div class="panel" data-panel="versus">
+        <h2>দুজনে খেলি</h2>
+        <div class="vs">
+          <div class="side s1"><h3><i>১</i> উত্তর পাড়া</h3><div class="keylist" data-map="p1"></div></div>
+          <div class="side s2"><h3><i>২</i> দক্ষিণ পাড়া</h3><div class="keylist" data-map="p2"></div></div>
+        </div>
+        <p class="note">গেমপ্যাড লাগালে প্রথমটা ১ নম্বর, দ্বিতীয়টা ২ নম্বর খেলোয়াড়ের।</p>
+        <div class="btns row"><button data-mode="versus"><b>শুরু করি</b></button></div>
+        <button class="back" data-go="main">‹ ফিরে যাও</button>
+      </div>
+
+      <div class="panel" data-panel="drills">
+        <h2>ট্রেনিং</h2>
+        <div class="btns">
+          <button data-drill="shoot"><b>শট অনুশীলন</b><small>৬০ সেকেন্ড · গোল ১, কোণের টায়ারে লাগালে ৩</small><em data-best="shoot"></em></button>
+          <button data-drill="pass"><b>পাস অনুশীলন</b><small>৬০ সেকেন্ড · আলো জ্বলা সাথীকে পাস দাও</small><em data-best="pass"></em></button>
+          <button data-drill="dribble"><b>ড্রিবল অনুশীলন</b><small>বাঁশের খুঁটির ফাঁক দিয়ে বল নিয়ে যাও, যত তাড়াতাড়ি পারো</small><em data-best="dribble"></em></button>
+        </div>
+        <button class="back" data-go="main">‹ ফিরে যাও</button>
+      </div>
+
+      <div class="panel" data-panel="keys">
+        <h2>কন্ট্রোল বদলাও</h2>
+        <div class="tabs"><button data-kmap="solo" class="on">একা খেললে</button><button data-kmap="p1">খেলোয়াড় ১</button><button data-kmap="p2">খেলোয়াড় ২</button></div>
+        <div class="remap"></div>
+        <p class="note">যেটা বদলাতে চাও তাতে ক্লিক করে নতুন বোতাম চাপো। Esc চাপলে বাতিল।</p>
+        <div class="btns row"><button class="ghost" id="keysreset"><b>আগের মতো করো</b></button></div>
+        <button class="back" data-go="main">‹ ফিরে যাও</button>
+      </div>
+
+      <p class="foot notouch">Enter চাপলে মাঝারি ম্যাচ শুরু · খেলার মাঝে Esc চাপলে মেনু</p>
+    </div>
+  </div>
+
+  <div id="drillhud"><b id="dname"></b><span id="dscore"></span><span id="dinfo"></span></div>
+
+  <div id="end" class="overlay">
+    <div class="card">
+      <h1 id="endtitle"></h1>
+      <p class="score" id="endscore"></p>
+      <div class="btns row"><button id="again"><b>আবার খেলি</b></button><button id="tomenu"><b>মেনু</b></button></div>
+    </div>
+  </div>
+
+  <div id="loading"><div>মাঠ সাজানো হচ্ছে…</div><div class="bar"><i id="loadbar"></i></div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
